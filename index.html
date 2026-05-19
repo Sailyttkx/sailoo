@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>sailooo — Personal Site</title>
+<style>
+  :root {
+    --bg: #faf8f5;
+    --text: #2d2d2d;
+    --muted: #8a8a8a;
+    --accent: #e8734a;
+    --accent2: #d14836;
+    --card: #ffffff;
+    --border: #e8e4df;
+    --shadow: 0 1px 3px rgba(0,0,0,0.04), 0 4px 16px rgba(0,0,0,0.04);
+    --bubble-user: #e8734a;
+    --bubble-ai: #f0ece6;
+  }
+  *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family: "Inter", "SF Pro Text", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 20px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Header ── */
+  header {
+    width: 100%; max-width: 640px;
+    padding: 32px 0 20px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .logo { font-size:20px; font-weight:700; letter-spacing:-0.5px; color:var(--text); }
+  .theme-toggle {
+    width:38px; height:38px; border-radius:50%;
+    border:1.5px solid var(--border); background:var(--card);
+    cursor:pointer; font-size:18px;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s; color:var(--text);
+  }
+  .theme-toggle:active { transform:scale(0.92); }
+
+  /* ── Hero / Crab ── */
+  .hero {
+    width:100%; max-width:640px;
+    display:flex; flex-direction:column; align-items:center;
+    padding:12px 0 32px;
+  }
+  .crab-wrapper {
+    position:relative; cursor:pointer;
+    -webkit-tap-highlight-color:transparent; user-select:none;
+    transition:transform 0.15s;
+  }
+  .crab-wrapper:active { transform:scale(0.94); }
+  .crab-wrapper canvas {
+    display:block;
+    image-rendering:pixelated; image-rendering:crisp-edges;
+  }
+  .crab-hint {
+    font-size:12px; color:var(--muted); margin-top:6px;
+    opacity:0.7; letter-spacing:0.3px;
+  }
+  .bubble {
+    position:absolute; top:-36px; left:50%; transform:translateX(-50%);
+    background:var(--text); color:var(--bg);
+    font-size:13px; padding:6px 14px; border-radius:20px;
+    white-space:nowrap; pointer-events:none;
+    opacity:0; transition:opacity 0.25s, top 0.25s;
+  }
+  .bubble.show { opacity:1; top:-44px; }
+  .bubble::after {
+    content:''; position:absolute; bottom:-5px; left:50%; transform:translateX(-50%);
+    width:0; height:0;
+    border-left:6px solid transparent; border-right:6px solid transparent;
+    border-top:6px solid var(--text);
+  }
+
+  .name { font-size:36px; font-weight:800; letter-spacing:-1.2px; margin-top:8px; color:var(--text); }
+  .tagline { font-size:15px; color:var(--muted); margin-top:4px; letter-spacing:0.2px; }
+
+  /* ── Cards ── */
+  section { width:100%; max-width:640px; }
+  .card {
+    background:var(--card); border:1px solid var(--border);
+    border-radius:16px; padding:28px 26px;
+    box-shadow:var(--shadow); margin-bottom:16px;
+    transition:border-color 0.2s;
+  }
+  .card h2 { font-size:18px; font-weight:700; margin-bottom:12px; letter-spacing:-0.3px; display:flex; align-items:center; gap:8px; }
+  .card h2 .icon { font-size:20px; }
+  .card p { font-size:14.5px; color:#555; line-height:1.75; }
+  .tag-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .tag { font-size:12.5px; padding:5px 12px; border-radius:20px; background:#f3f0eb; color:#6b6b6b; letter-spacing:0.2px; }
+  .contact-links { display:flex; flex-direction:column; gap:10px; }
+  .contact-link {
+    display:flex; align-items:center; gap:12px;
+    padding:14px 18px; border-radius:12px;
+    background:var(--card); border:1px solid var(--border);
+    text-decoration:none; color:var(--text);
+    font-size:15px; font-weight:500; transition:all 0.2s;
+  }
+  .contact-link:active { background:#f5f2ed; transform:scale(0.985); }
+  .contact-link .link-icon {
+    width:40px; height:40px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:20px; flex-shrink:0;
+  }
+  .link-icon.github { background:#24292e; color:#fff; }
+  .link-icon.qq    { background:#12b7f5; color:#fff; }
+  .contact-link .link-info { display:flex; flex-direction:column; gap:1px; }
+  .contact-link .link-label { font-size:11px; color:var(--muted); letter-spacing:0.3px; text-transform:uppercase; }
+
+  /* ── Chat Card ── */
+  .chat-card { padding:20px 20px 16px; }
+  .chat-card h2 { margin-bottom:4px; }
+  .chat-subtitle { font-size:12.5px; color:var(--muted); margin-bottom:14px; }
+  .chat-messages {
+    display:flex; flex-direction:column; gap:10px;
+    max-height:360px; overflow-y:auto;
+    padding-right:4px;
+    scroll-behavior:smooth;
+  }
+  .chat-messages::-webkit-scrollbar { width:4px; }
+  .chat-messages::-webkit-scrollbar-thumb { background:var(--border); border-radius:4px; }
+
+  .chat-msg {
+    display:flex; gap:8px;
+    animation: msgIn 0.3s ease-out;
+  }
+  @keyframes msgIn { from{opacity:0;transform:translateY(8px);} to{opacity:1;transform:translateY(0);} }
+  .chat-msg.user { flex-direction:row-reverse; }
+  .msg-avatar {
+    width:30px; height:30px; border-radius:50%;
+    flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    font-size:15px;
+  }
+  .msg-avatar.ai-avatar { background:#fce4db; }
+  .msg-avatar.user-avatar { background:var(--bubble-user); color:#fff; font-size:13px; font-weight:600; }
+  .msg-bubble {
+    max-width:78%; padding:10px 14px; border-radius:16px;
+    font-size:14px; line-height:1.6; word-break:break-word;
+  }
+  .chat-msg.ai .msg-bubble { background:var(--bubble-ai); border-bottom-left-radius:4px; }
+  .chat-msg.user .msg-bubble { background:var(--bubble-user); color:#fff; border-bottom-right-radius:4px; }
+  .msg-typing {
+    display:flex; gap:6px; align-items:center; padding:4px 0;
+    font-size:12px; color:var(--muted); font-style:italic;
+  }
+  .msg-typing .dot { width:5px; height:5px; border-radius:50%; background:var(--muted); animation:dotBounce 0.6s infinite alternate; }
+  .msg-typing .dot:nth-child(2) { animation-delay:0.2s; }
+  .msg-typing .dot:nth-child(3) { animation-delay:0.4s; }
+  @keyframes dotBounce { to { transform:translateY(-4px); opacity:0.4; } }
+
+  .chat-input-row {
+    display:flex; gap:8px; margin-top:14px;
+  }
+  .chat-input {
+    flex:1; padding:10px 15px;
+    border:1.5px solid var(--border); border-radius:24px;
+    font-size:14px; font-family:inherit;
+    background:var(--bg); color:var(--text);
+    outline:none; transition:border-color 0.2s;
+    min-width:0;
+  }
+  .chat-input:focus { border-color:var(--accent); }
+  .chat-send {
+    width:42px; height:42px; border-radius:50%;
+    border:none; background:var(--accent); color:#fff;
+    font-size:18px; cursor:pointer; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    transition:all 0.2s;
+  }
+  .chat-send:active { transform:scale(0.9); background:var(--accent2); }
+  .chat-send:disabled { opacity:0.5; pointer-events:none; }
+
+  /* ── Footer ── */
+  footer {
+    width:100%; max-width:640px; text-align:center;
+    padding:32px 0 40px; font-size:12px; color:var(--muted); opacity:0.6;
+  }
+
+  /* ── Particles ── */
+  .particle {
+    position:fixed; pointer-events:none; font-size:16px;
+    animation:float-up 1.2s ease-out forwards; z-index:999;
+  }
+  @keyframes float-up {
+    0%   { opacity:1; transform:translateY(0) scale(1); }
+    100% { opacity:0; transform:translateY(-80px) scale(0.4); }
+  }
+
+  /* ── Dark Theme ── */
+  body.dark {
+    --bg:#1a1a1c; --text:#e8e6e2; --muted:#8a8a86;
+    --card:#242426; --border:#333335;
+    --shadow:0 1px 3px rgba(0,0,0,0.2), 0 4px 16px rgba(0,0,0,0.2);
+    --bubble-ai:#2e2e30;
+  }
+  body.dark .tag { background:#2e2e30; color:#b0b0ad; }
+  body.dark .contact-link:active { background:#2a2a2c; }
+  body.dark .card p { color:#b0b0ad; }
+  body.dark .chat-input { background:#1a1a1c; }
+  body.dark .msg-avatar.ai-avatar { background:#3a3030; }
+
+  /* ── Responsive ── */
+  @media (max-width:480px) {
+    body { padding:0 16px; }
+    .name { font-size:30px; }
+    .card { padding:22px 18px; }
+    .contact-link { padding:12px 15px; }
+    .chat-card { padding:16px 14px; }
+    .chat-messages { max-height:300px; }
+    .msg-bubble { max-width:85%; font-size:13.5px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">sailooo</div>
+  <button class="theme-toggle" id="themeBtn" aria-label="Toggle theme">🌙</button>
+</header>
+
+<section class="hero">
+  <div class="crab-wrapper" id="crabWrapper">
+    <div class="bubble" id="bubble"></div>
+    <canvas id="crabCanvas" width="160" height="160"></canvas>
+  </div>
+  <p class="crab-hint">👆 戳戳小螃蟹</p>
+  <h1 class="name">Hi, I'm sailooo</h1>
+  <p class="tagline">Developer · Creator · Explorer</p>
+</section>
+
+<section>
+  <div class="card">
+    <h2><span class="icon">👋</span> 关于我</h2>
+    <p>
+      热爱技术与创作的开发者，喜欢探索各种有趣的项目。
+      相信代码可以改变世界，一行一行地。
+      闲暇时折腾开源、写写工具、研究新东西。
+      永远保持好奇心，永远在路上。
+    </p>
+    <div class="tag-row">
+      <span class="tag">TypeScript</span>
+      <span class="tag">Python</span>
+      <span class="tag">开源爱好者</span>
+      <span class="tag">像素艺术</span>
+      <span class="tag">Vibe Coding</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="card">
+    <h2><span class="icon">📬</span> 联系方式</h2>
+    <div class="contact-links">
+      <a href="https://github.com/Sailyttkx" target="_blank" rel="noopener" class="contact-link">
+        <span class="link-icon github">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        </span>
+        <span class="link-info">
+          <span class="link-label">GitHub</span>
+          <span>Sailyttkx</span>
+        </span>
+      </a>
+      <a href="#" class="contact-link" id="qqLink">
+        <span class="link-icon qq">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="white"><path d="M12.003 2c-2.265 0-6.29 1.364-6.29 7.325v1.195C3.117 11.492 1.5 13.3 1.5 15.5c0 2.394 1.932 3.757 3.284 4.476.22.117.292.37.16.558-.79 1.125-2.02 3.67-1.07 4.116.95.445 2.593-.948 3.762-2.252.15-.168.39-.195.596-.11C9.118 22.653 10.58 23 12.003 23c1.423 0 2.884-.347 3.77-.712.206-.085.447-.058.596.11 1.17 1.304 2.812 2.697 3.762 2.252.95-.446-.28-2.99-1.07-4.116-.133-.188-.062-.44.16-.558C20.572 19.257 22.5 17.894 22.5 15.5c0-2.2-1.617-4.008-4.213-4.98V9.325C18.287 3.364 14.268 2 12.003 2z"/></svg>
+        </span>
+        <span class="link-info">
+          <span class="link-label">QQ</span>
+          <span>3022916960</span>
+        </span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="card chat-card" id="chatCard">
+    <h2><span class="icon">🤖</span> 和小螃蟹聊聊</h2>
+    <p class="chat-subtitle">基于大模型的 AI 对话 · 小螃蟹会尽力回答</p>
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-msg ai">
+        <span class="msg-avatar ai-avatar">🦀</span>
+        <span class="msg-bubble">嗨！我是 sailooo 的小螃蟹助手～有什么想聊的吗？咔嚓咔嚓！</span>
+      </div>
+    </div>
+    <div class="chat-input-row">
+      <input type="text" class="chat-input" id="chatInput" placeholder="输入消息..." maxlength="1000" autocomplete="off">
+      <button class="chat-send" id="chatSend" aria-label="发送">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>© 2025 sailooo · Built with ♥ and pixels</p>
+</footer>
+
+<script>
+// ═══════════════════════════════════════
+//  Pixel Crab (Claude's companion)
+// ═══════════════════════════════════════
+const canvas = document.getElementById('crabCanvas');
+const ctx = canvas.getContext('2d');
+const SIZE = 160;
+const SCALE = 8;
+const GRID = SIZE / SCALE; // 20
+
+const crabPixels = [
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,1,1,0,0,1,1,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0],
+  [0,0,0,2,2,0,1,1,1,1,1,1,1,1,0,2,2,0,0,0],
+  [0,0,0,0,2,2,0,1,1,1,1,1,1,0,2,2,0,0,0,0],
+  [0,0,0,0,0,2,2,0,1,1,1,1,0,2,2,0,0,0,0,0],
+  [0,0,0,0,0,0,1,1,1,1,1,1,1,1,0,0,0,0,0,0],
+  [0,0,0,0,0,1,1,1,1,1,1,1,1,1,1,0,0,0,0,0],
+  [0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],
+  [0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],
+  [0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],
+  [0,0,0,1,1,1,1,3,3,1,1,3,3,1,1,1,1,0,0,0],
+  [0,0,0,1,1,1,1,4,4,1,1,4,4,1,1,1,1,0,0,0],
+  [0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0],
+  [0,0,0,0,1,1,1,1,1,1,1,1,1,1,1,1,0,0,0,0],
+  [0,0,0,0,1,1,0,0,1,1,1,1,0,0,1,1,0,0,0,0],
+  [0,0,0,1,1,1,0,1,1,0,0,1,1,0,1,1,1,0,0,0],
+  [0,0,0,1,1,0,0,1,1,0,0,1,1,0,0,1,1,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+  [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],
+];
+
+const colorMap = { 1:'#d14836', 2:'#f27d5c', 3:'#ffffff', 4:'#1a1a1a' };
+
+// ── Eye tracking ──
+let eyeLookX = 0, eyeLookY = 0;
+let targetLookX = 0, targetLookY = 0;
+
+function updateEyeLook() {
+  eyeLookX += (targetLookX - eyeLookX) * 0.1;
+  eyeLookY += (targetLookY - eyeLookY) * 0.1;
+}
+
+// ── Crab thinking state ──
+let isThinking = false;
+let thinkPhase = 0;
+
+function drawCrab() {
+  ctx.clearRect(0, 0, SIZE, SIZE);
+  for (let row = 0; row < GRID; row++) {
+    for (let col = 0; col < GRID; col++) {
+      const pixel = crabPixels[row][col];
+      if (pixel === 0) continue;
+
+      if (pixel === 4) {
+        // pupils — move with eye tracking, or spin when thinking
+        ctx.fillStyle = colorMap[pixel];
+        let ex = Math.round(eyeLookX);
+        let ey = Math.round(eyeLookY);
+        if (isThinking) {
+          // Circular eye motion
+          ex = Math.round(Math.cos(thinkPhase) * 2.5);
+          ey = Math.round(Math.sin(thinkPhase) * 2);
+        }
+        ctx.fillRect(col * SCALE + ex, row * SCALE + ey, SCALE, SCALE);
+      } else {
+        ctx.fillStyle = colorMap[pixel];
+        ctx.fillRect(col * SCALE, row * SCALE, SCALE, SCALE);
+      }
+    }
+  }
+}
+
+// ── Idle & click animation ──
+let animFrame, lastTs = 0;
+let idleTime = 0;
+let isClicked = false, clickRecover = 0;
+
+function animate(ts) {
+  if (!lastTs) lastTs = ts;
+  const dt = Math.min(ts - lastTs, 100);
+  lastTs = ts;
+
+  updateEyeLook();
+  idleTime += dt;
+  if (isThinking) thinkPhase += dt * 0.008;
+
+  if (isClicked) {
+    clickRecover += dt;
+    const t = Math.min(clickRecover / 400, 1);
+    const bounce = 1 - Math.pow(1 - t, 3);
+    if (t >= 1) { isClicked = false; clickRecover = 0; }
+  }
+
+  drawCrab();
+  animFrame = requestAnimationFrame(animate);
+}
+animFrame = requestAnimationFrame(animate);
+
+// ── Mouse / Touch tracking ──
+const wrapper = document.getElementById('crabWrapper');
+const bubble = document.getElementById('bubble');
+
+function getCanvasCenter() {
+  const rect = canvas.getBoundingClientRect();
+  return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+}
+
+document.addEventListener('mousemove', (e) => {
+  if (isThinking) return;
+  const c = getCanvasCenter();
+  targetLookX = Math.max(-2, Math.min(2, (e.clientX - c.x) / 40));
+  targetLookY = Math.max(-1.5, Math.min(1.5, (e.clientY - c.y) / 40));
+});
+
+document.addEventListener('touchmove', (e) => {
+  if (isThinking || !e.touches.length) return;
+  const c = getCanvasCenter();
+  targetLookX = Math.max(-2, Math.min(2, (e.touches[0].clientX - c.x) / 40));
+  targetLookY = Math.max(-1.5, Math.min(1.5, (e.touches[0].clientY - c.y) / 40));
+}, { passive: true });
+
+// ── Click / Tap ──
+const messages = ['咔嚓咔嚓~ 🦀','你好呀！','ヾ(•ω•`)o','Clack clack!','❤️','✨','(≧∇≦)ﾉ','嘎嘣！'];
+
+function spawnParticles(x, y) {
+  const emojis = ['🫧','✨','💖','⭐','🦀'];
+  for (let i = 0; i < 6; i++) {
+    const p = document.createElement('span');
+    p.className = 'particle';
+    p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+    p.style.left = x + (Math.random() - 0.5) * 40 + 'px';
+    p.style.top = y + (Math.random() - 0.5) * 20 + 'px';
+    p.style.animationDuration = (0.8 + Math.random() * 0.8) + 's';
+    document.body.appendChild(p);
+    setTimeout(() => p.remove(), 1500);
+  }
+}
+
+function showBubble(msg, duration = 1800) {
+  bubble.textContent = msg;
+  bubble.classList.add('show');
+  setTimeout(() => bubble.classList.remove('show'), duration);
+}
+
+wrapper.addEventListener('click', (e) => {
+  if (isThinking) return;
+  isClicked = true; clickRecover = 0;
+  showBubble(messages[Math.floor(Math.random() * messages.length)]);
+  const rect = canvas.getBoundingClientRect();
+  spawnParticles(e.clientX || rect.left + rect.width / 2, e.clientY || rect.top + rect.height / 2);
+});
+
+// ── QQ copy ──
+document.getElementById('qqLink').addEventListener('click', (e) => {
+  e.preventDefault();
+  navigator.clipboard.writeText('3022916960').then(
+    () => showBubble('QQ号已复制！📋'),
+    () => showBubble('QQ: 3022916960')
+  );
+});
+
+// ── Theme ──
+const themeBtn = document.getElementById('themeBtn');
+const body = document.body;
+if (localStorage.getItem('theme') === 'dark') { body.classList.add('dark'); themeBtn.textContent = '☀️'; }
+themeBtn.addEventListener('click', () => {
+  body.classList.toggle('dark');
+  const isDark = body.classList.contains('dark');
+  themeBtn.textContent = isDark ? '☀️' : '🌙';
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+});
+
+document.addEventListener('mouseleave', () => { if (!isThinking) { targetLookX = 0; targetLookY = 0; } });
+
+// ═══════════════════════════════════════
+//  Chat / LLM Integration
+// ═══════════════════════════════════════
+const API_URL = 'https://text.pollinations.ai/openai';
+
+const SYSTEM_PROMPT = `你是 sailooo 网站上的 AI 小螃蟹助手 🦀。你是一只有趣的像素风格螃蟹，性格活泼可爱，喜欢用"咔嚓咔嚓"作为口头禅。
+
+规则：
+- 始终用中文回复
+- 回复尽量简洁（控制在 150 字以内）
+- 风格亲切、友善、略带俏皮
+- 如果被问到你是谁，介绍自己是 sailooo 网站的小螃蟹 AI 助手
+- 如果被问到技术问题，认真回答但保持轻松语气
+- 偶尔用"咔嚓~"结尾`;
+
+const chatMessages = document.getElementById('chatMessages');
+const chatInput = document.getElementById('chatInput');
+const chatSend = document.getElementById('chatSend');
+
+// Conversation history (not persisted across refresh)
+let conversation = [{ role: 'system', content: SYSTEM_PROMPT }];
+
+function scrollToBottom() {
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+function addMessage(role, text) {
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + (role === 'user' ? 'user' : 'ai');
+
+  if (role === 'ai') {
+    div.innerHTML = `<span class="msg-avatar ai-avatar">🦀</span><span class="msg-bubble"></span>`;
+  } else {
+    div.innerHTML = `<span class="msg-avatar user-avatar">U</span><span class="msg-bubble"></span>`;
+  }
+
+  chatMessages.appendChild(div);
+  const bubble = div.querySelector('.msg-bubble');
+  bubble.textContent = text;
+  scrollToBottom();
+  return div;
+}
+
+function addTypingIndicator() {
+  const div = document.createElement('div');
+  div.className = 'chat-msg ai';
+  div.id = 'typingIndicator';
+  div.innerHTML = `
+    <span class="msg-avatar ai-avatar">🦀</span>
+    <span class="msg-bubble msg-typing">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </span>`;
+  chatMessages.appendChild(div);
+  scrollToBottom();
+  return div;
+}
+
+function removeTypingIndicator() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+async function sendMessage() {
+  const text = chatInput.value.trim();
+  if (!text || isThinking) return;
+
+  // Add user message
+  addMessage('user', text);
+  conversation.push({ role: 'user', content: text });
+  chatInput.value = '';
+  chatInput.focus();
+
+  // Thinking state
+  isThinking = true;
+  chatSend.disabled = true;
+  chatInput.disabled = true;
+  addTypingIndicator();
+  showBubble('咔嚓思考中...', 0);
+  bubble.classList.add('show');
+
+  try {
+    const resp = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        messages: conversation,
+        model: 'openai',
+        temperature: 0.8,
+        max_tokens: 400,
+      }),
+    });
+
+    if (!resp.ok) throw new Error('API error: ' + resp.status);
+
+    const data = await resp.json();
+    const reply = data.choices?.[0]?.message?.content || '(螃蟹卡壳了，请稍后再戳...)';
+
+    removeTypingIndicator();
+    addMessage('ai', reply);
+    conversation.push({ role: 'assistant', content: reply });
+
+    // Keep conversation manageable (keep system + last 12 messages)
+    if (conversation.length > 14) {
+      conversation = [conversation[0], ...conversation.slice(-12)];
+    }
+
+    // Happy bubble
+    showBubble('咔嚓~ ✨', 2000);
+  } catch (err) {
+    removeTypingIndicator();
+    addMessage('ai', '哎呀，螃蟹的网络断开了...稍后再试试吧 🦀💔');
+    showBubble('网络错误 😢', 2000);
+    console.error('Chat error:', err);
+  } finally {
+    isThinking = false;
+    chatSend.disabled = false;
+    chatInput.disabled = false;
+    chatInput.focus();
+  }
+}
+
+chatSend.addEventListener('click', sendMessage);
+chatInput.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+// ── Crab wrapper also focuses chat input on double-click ──
+wrapper.addEventListener('dblclick', () => {
+  chatInput.focus();
+  document.getElementById('chatCard').scrollIntoView({ behavior: 'smooth' });
+});
+</script>
+</body>
+</html>
